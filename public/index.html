@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة الحروف - غرف أونلاين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800;900&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body dir="rtl">
+  <div class="app-shell" dir="rtl">
+    <header class="hero">
+      <div class="hero-text">
+        <span class="badge">✨ لعبة جماعية أونلاين</span>
+        <h1>لعبة الحروف الجماعية</h1>
+        <p>القائد ينشئ غرفة، واللاعبون يدخلون عبر الرابط أو QR Code، وبعد موافقة القائد يبدأ التحدي بين فريق A وفريق B.</p>
+      </div>
+      <div class="hero-card">
+        <div class="stat"><strong>2 - 15</strong><span>عدد اللاعبين</span></div>
+        <div class="stat"><strong>QR</strong><span>انضمام سريع</span></div>
+        <div class="stat"><strong>⏱️</strong><span>عداد تنازلي</span></div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="panel" id="setupPanel" dir="rtl">
+        <h2>🎮 دخول اللعبة</h2>
+        <div class="tabs">
+          <button class="tab active" data-tab="create">👑 إنشاء غرفة</button>
+          <button class="tab" data-tab="join">🚪 انضمام لغرفة</button>
+        </div>
+
+        <div class="tab-content active" id="createTab">
+          <label>اسم القائد</label>
+          <input id="leaderName" placeholder="مثال: خالد" />
+          <label>نقاط الفوز</label>
+          <input id="targetScore" type="number" min="1" max="1000" value="20" />
+          <button id="createRoomBtn" class="primary big">🚀 إنشاء الغرفة</button>
+        </div>
+
+        <div class="tab-content" id="joinTab">
+          <label>اسم اللاعب</label>
+          <input id="playerName" placeholder="مثال: سارة" />
+          <label>رمز الغرفة</label>
+          <input id="roomCode" placeholder="مثال: A9K2LM" />
+          <label>الفريق المطلوب</label>
+          <select id="preferredTeam">
+            <option value="A">الفريق A</option>
+            <option value="B">الفريق B</option>
+          </select>
+          <p class="section-help">إذا دخل اللاعب من QR أو رابط خاص بفريق، سيتم اختيار الفريق تلقائيًا.</p>
+          <button id="joinRoomBtn" class="primary big">📨 إرسال طلب الانضمام</button>
+        </div>
+
+        <div id="messages" class="messages"></div>
+      </section>
+
+      <section class="panel hidden" id="roomPanel" dir="rtl">
+        <div class="room-header">
+          <div>
+            <h2>🏠 الغرفة <span id="roomIdText" class="room-code"></span></h2>
+            <p>🎯 نقاط الفوز الحالية: <strong id="targetScoreText"></strong></p>
+          </div>
+          <div class="room-header-actions">
+            <button id="soundToggleBtn" class="sound-toggle" type="button">🔊 الصوت مفعل</button>
+            <button id="leaveRoomBtn" class="leave-btn" type="button">🚪 خروج من اللعبة</button>
+            <div class="score-boxes">
+              <div class="team a">
+                <div class="team-label">الفريق A</div>
+                <div class="team-score" id="scoreA">0</div>
+              </div>
+              <div class="team b">
+                <div class="team-label">الفريق B</div>
+                <div class="team-score" id="scoreB">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="joinBox" class="join-box team-join-boxes">
+          <div class="join-team-card team-card-a">
+            <label>🟢 رابط وباركود الفريق A</label>
+            <div class="copy-row">
+              <input id="joinLinkA" readonly />
+              <button id="copyLinkABtn">📋 نسخ</button>
+            </div>
+            <div class="qr-wrapper">
+              <div id="qrBoxA" class="qr-box"></div>
+            </div>
+            <p class="hint">أي لاعب يدخل من هذا الرابط أو QR ينطلب للفريق A</p>
+          </div>
+          <div class="join-team-card team-card-b">
+            <label>🔵 رابط وباركود الفريق B</label>
+            <div class="copy-row">
+              <input id="joinLinkB" readonly />
+              <button id="copyLinkBBtn">📋 نسخ</button>
+            </div>
+            <div class="qr-wrapper">
+              <div id="qrBoxB" class="qr-box"></div>
+            </div>
+            <p class="hint">أي لاعب يدخل من هذا الرابط أو QR ينطلب للفريق B</p>
+          </div>
+        </div>
+
+        <div class="room-columns">
+          <div class="players-column">
+            <h3>👥 اللاعبون <span id="playersCount" class="count-badge">0</span></h3>
+            <div id="playersList" class="list"></div>
+          </div>
+          <div id="leaderControls" class="hidden leader-column">
+            <h3>👑 لوحة القائد</h3>
+
+            <!-- إعدادات النقاط -->
+            <div class="leader-section settings-card">
+              <label>🎯 نقاط الفوز المطلوبة لإنهاء المباراة</label>
+              <p class="section-help">اكتب الرقم الذي عنده ينتهي التحدي ويفوز الفريق الذي يصل إليه أولًا.</p>
+              <div class="target-summary">النقاط الحالية للفوز: <span id="currentTargetValue">20</span></div>
+              <div class="inline-row target-row">
+                <input id="newTargetScore" type="number" min="1" max="1000" value="20" />
+                <button id="saveSettingsBtn">💾 حفظ</button>
+              </div>
+            </div>
+
+            <!-- إعداد الجولة -->
+            <div class="leader-section highlight-section">
+              <label>🏷️ نوع المحتوى</label>
+              <select id="contentType">
+                <option value="اسم">اسم (500 اسم جاهز)</option>
+                <option value="جملة" selected>جملة (500 جملة جاهزة)</option>
+                <option value="شعر">شعر (500 بيت شعر جاهز)</option>
+                <option value="مثل">مثل (500 مثل جاهز)</option>
+                <option value="أخرى">أخرى (يدوي)</option>
+              </select>
+
+              <div id="pickFromLibraryRow" class="pick-from-library-row">
+                <button id="openLibraryBtn" type="button" class="library-btn">📚 اختر من المكتبة</button>
+                <button id="randomFromLibraryBtn" type="button" class="library-btn secondary">🎲 عشوائي</button>
+              </div>
+
+              <label id="leaderWordLabel">📝 الكلمة أو الجملة</label>
+              <!-- textarea بدلًا من input لدعم النصوص الطويلة -->
+              <textarea id="leaderWord" rows="3" placeholder="اكتب الجملة كاملة هنا..."></textarea>
+
+              <label>🔢 عدد الحروف الناقصة</label>
+              <select id="missingCount">
+                <option value="1">حرف واحد</option>
+                <option value="2">حرفان</option>
+                <option value="3">ثلاثة حروف</option>
+              </select>
+              <p class="section-help">اختَر النوع أولًا، ثم حدّد كم حرف تريد إخفاءه حسب طول النص.</p>
+
+              <!-- العداد التنازلي -->
+              <div class="timer-setup-box">
+                <label>⏱️ مدة الجولة</label>
+                <div class="timer-row">
+                  <input id="roundDuration" type="number" min="10" max="600" value="60" class="timer-input" />
+                  <span class="timer-unit">ثانية</span>
+                  <span class="timer-hint">(10 – 600 ث)</span>
+                </div>
+                <div class="timer-presets">
+                  <button type="button" class="preset-btn" data-sec="30">30ث</button>
+                  <button type="button" class="preset-btn" data-sec="60">1 دقيقة</button>
+                  <button type="button" class="preset-btn" data-sec="90">90ث</button>
+                  <button type="button" class="preset-btn" data-sec="120">2 دقيقة</button>
+                  <button type="button" class="preset-btn" data-sec="180">3 دقائق</button>
+                </div>
+              </div>
+
+              <button id="startRoundBtn" class="primary huge">▶️ ابدأ العد التنازلي</button>
+              <button id="lockRoundBtn" class="danger big" type="button">🔒 قفل الجولة وإظهار الإجابة</button>
+            </div>
+
+            <div class="leader-section">
+              <button id="resetGameBtn" class="danger">🔄 تصفير اللعبة</button>
+            </div>
+
+            <div class="leader-section">
+              <h4>📋 طلبات الانضمام <span id="pendingCount" class="count-badge">0</span></h4>
+              <div id="pendingList" class="list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 🏆 لوحة ترتيب اللاعبين -->
+        <div class="leaderboard-card" dir="rtl">
+          <h3>🏆 لوحة ترتيب اللاعبين</h3>
+          <div id="leaderboardList" class="leaderboard-list"></div>
+        </div>
+
+        <!-- منطقة اللعب -->
+        <div class="game-area">
+          <h3>🎲 الجولة الحالية</h3>
+
+          <!-- العداد التنازلي المرئي -->
+          <div id="timerDisplay" class="timer-display hidden">
+            <div id="timerCircle" class="timer-circle">
+              <span id="timerValue">60</span>
+            </div>
+          </div>
+
+          <div id="roundStatus" class="round-status">في انتظار القائد لبدء الجولة</div>
+          <div id="roundTypeLabel" class="round-type-label hidden"></div>
+          <div id="maskedWord" class="masked-word">— — —</div>
+
+          <div id="guessArea" class="hidden">
+            <div id="attemptsBadge" class="attempts-badge ok hidden" dir="rtl">🎯 لديك 3 محاولات</div>
+            <p class="guess-hint">✍️ أدخل الحروف الناقصة</p>
+            <div id="guessInputs" class="guess-inputs"></div>
+            <button id="submitGuessBtn" class="primary big">✅ إرسال الإجابة</button>
+          </div>
+
+          <div id="solutionCard" class="solution-card hidden">
+            <div class="solution-title">✅ تم حل الجولة</div>
+            <div class="solution-meta">اللاعب: <strong id="solutionPlayer">—</strong> • الفريق: <strong id="solutionTeam">—</strong></div>
+            <div class="solution-word" id="solutionWord">—</div>
+          </div>
+
+          <div id="timeoutCard" class="timeout-card hidden">
+            <div class="timeout-title">⏰ انتهى الوقت!</div>
+            <div class="timeout-answer">الإجابة الصحيحة: <span id="timeoutWord"></span></div>
+          </div>
+
+          <div id="winnerBanner" class="winner hidden"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" dir="rtl">
+      <p>💡 لعبة الحروف الجماعية — نسخة أونلاين تفاعلية</p>
+
+      <div class="copyright-card" dir="rtl">
+        <p class="copyright-top">الحقوق محفوظة لـ <strong>Alko10 2026</strong></p>
+        <div class="brand-badge" aria-label="Alko10">
+          <img src="/assets/alko10-logo.png" alt="Alko10" class="brand-logo" />
+        </div>
+        <p class="copyright-note">للتطوير أو للشكاوي أو للملاحظات:</p>
+        <p class="copyright-email"><a href="mailto:khali1200199@gmail.com">khali1200199@gmail.com</a></p>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="reconnectBanner" class="reconnect-banner" dir="rtl">⚡ جاري إعادة الاتصال والرجوع لللعبة...</div>
+
+  <div id="libraryModal" class="library-modal hidden" dir="rtl">
+    <div class="library-modal-inner">
+      <div class="library-modal-header">
+        <h3 id="libraryModalTitle">📚 اختر من المكتبة</h3>
+        <button id="closeLibraryBtn" type="button" class="library-close">✖</button>
+      </div>
+      <input id="librarySearch" type="text" placeholder="🔍 ابحث في المكتبة..." />
+      <div id="libraryList" class="library-list"></div>
+      <div class="library-modal-footer">
+        <span id="libraryCount" class="muted"></span>
+        <button id="libraryRandomBtn" type="button" class="primary">🎲 اختيار عشوائي</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="/library.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
